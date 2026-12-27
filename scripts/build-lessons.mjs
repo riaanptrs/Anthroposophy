@@ -157,3 +157,7 @@ await import('./build-steiner-documentary.mjs');
 
 // Course-owned lecture teaching and resources.
 await import('./build-esoteric-social.mjs');
+
+// Reader-friendly citations are a presentation transform, not a source-data edit.
+const {applyCitationWording}=await import("./citation-wording.mjs");
+applyCitationWording();

@@ -3,6 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {esc} from './learning-html.mjs';
 import {buildAcademyLearning} from './build-academy-learning.mjs';
+import {formatCitationHtml,citationWording} from './citation-wording.mjs';
 export function applyAcademyPolish(docsDir='docs') {
  const root=path.resolve(docsDir),searchPages={en:[],pt:[]};
  const {courses}=buildAcademyLearning(), types=new Map();
@@ -18,6 +19,7 @@ export function applyAcademyPolish(docsDir='docs') {
     const polish=name=>esc(path.posix.relative(path.posix.dirname(logicalFile),'docs/'+name));
     const polishHash=createHash('sha256').update(fs.readFileSync(path.join(root,'platform-polish.css'))).update(fs.readFileSync(path.join(root,'platform-polish.js'))).update(fs.readFileSync(path.join(root,'academy-learning.js'))).digest('hex').slice(0,12);
     after=after.replace(/<\/head>/i,`<link rel="stylesheet" href="${polish('platform-polish.css')}?v=${polishHash}"><script defer src="${polish('platform-polish.js')}?v=${polishHash}"></script><script defer src="${polish('academy-learning.js')}?v=${polishHash}"></script></head>`);
+    after=formatCitationHtml(after);
     const textOnly=value=>value.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&nbsp;':' '})[m]).replace(/\s+/g,' ').trim();
     if(!/(?:print|download)\.html$/.test(route)&&route!=='index.html')searchPages[lang].push({route,title:textOnly(after.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||route),text:textOnly(after.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||'')});
 
@@ -25,6 +27,7 @@ export function applyAcademyPolish(docsDir='docs') {
  }
  for(const lang of ['en','pt']){
   for(const page of searchPages[lang]){
+   page.title=citationWording(page.title,lang);page.text=citationWording(page.text,lang);
    const route=page.route.replace(/^pt\//,''),meta=types.get(route);page.type=meta?.type||(/^concepts\/(?!index|map)/.test(route)?'concept':/\/lessons?\//.test(route)?'lesson':'resource');
    if(meta)page.course=meta.course;
    page.ga=[...new Set([...((page.title+' '+page.text).matchAll(/\bGA\s*[:.-]?\s*(\d{1,3})(?!\d)/gi))].map(m=>Number(m[1])))].sort((a,b)=>a-b);

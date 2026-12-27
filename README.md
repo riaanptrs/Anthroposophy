@@ -297,3 +297,7 @@ the original English rendering available as optional supporting research.
 original Markdown fingerprints. Main teaching contains no placeholder or
 authoring instructions. The distinction between original course examples,
 checked quotations and unverified inherited attributions remains explicit.
+
+### Reader-friendly source citations
+
+The generated English and Brazilian Portuguese pages display section locators in words. The shared build transform leaves canonical locators, source records, quoted passages and link targets intact. After a targeted course build run `node scripts/citation-wording.mjs`; validate the complete published corpus and both search indexes with `node scripts/check-citation-wording.mjs`.

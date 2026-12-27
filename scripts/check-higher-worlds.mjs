@@ -1,3 +1,4 @@
+import {citationWording} from './citation-wording.mjs';
 import {withPortugueseSourceLabels} from './portuguese-source-labels.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,7 +75,7 @@ for(const p of passages){
     const excerpt=html.match(/<blockquote class="source-excerpt">([\s\S]*?)<\/blockquote>/);
     assert.ok(excerpt,`${file} missing book passage`);
     assert.equal(plain(excerpt[1]),p[lang].quote.replace(/\s+/g,' ').trim(),`${file} selection differs from reviewed source`);
-    assert.ok(visible.includes(lang==='pt'?p.locatorPt:p.locator),`${file} lost source location`);
+    assert.ok(visible.includes(citationWording(lang==='pt'?p.locatorPt:p.locator,lang)),`${file} lost source location`);
     for(const text of [lesson[lang][0],lesson[lang][1],...lesson[lang][2],lesson[lang][5]])assert.ok(visible.includes(text.replace(/\s+/g,' ').trim()),`${file} lost revised lesson content`);
     assert.ok(!/107-page transcription|transcrição de 107 páginas/.test(visible),`${file} retains obsolete main source credit`);
     assert.equal((html.match(/<link\b[^>]*href="[^">]*passage-study\.css"[^>]*>/g)||[]).length,1,`${file} duplicates stylesheet`);
