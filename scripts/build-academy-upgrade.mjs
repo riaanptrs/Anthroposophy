@@ -1,6 +1,7 @@
 // Incremental build on the already published docs tree: preserves canonical lesson bytes.
 import fs from 'node:fs';
 import {buildAcademyLearning,plain} from './build-academy-learning.mjs';
+import {applyCitationWording} from './citation-wording.mjs';
 const {courses}=buildAcademyLearning();
 for(const a of ['platform-polish.js','platform-polish.css','course-workspace.js','academy-learning.js'])fs.copyFileSync('scripts/assets/'+a,'docs/'+a);
 for(const lang of ['en','pt']){
@@ -18,4 +19,5 @@ for(const route of ['learn/index.html','pt/learn/index.html','books/index.html',
  const file='docs/'+route;
  fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(/course-workspace\.js\?v=[^"']+/g,'course-workspace.js?v=academy-20261227'));
 }
+applyCitationWording();
 console.log('Incremental build: '+courses.length+' study routes; native course content and full-text indices retained.');
